@@ -259,7 +259,7 @@ class MainWidget(QtWidgets.QMainWindow):
                     # self.freq_sweep()
                     # self.sl.setupDither(1, 0.1, 1e3, 100e3/1e9, 1)
 
-                    print("REMOVEME: COMMENT OUT sendHardwareDescription() after debugging phase is done, and DOCUMENT THIS TRICK!")
+                    # print("REMOVEME: COMMENT OUT sendHardwareDescription() after debugging phase is done, and DOCUMENT THIS TRICK!")
                     self.sl.sendHardwareDescription(bHasMixerBoard=True, bHasDDS=True) # use this once when upgrading a given RP with extra hardware
                     self.hw_description = self.sl.getHardwareDescription()
                     # Handle various versions of the hardware changing the exact GUI that we should present to the user:
@@ -330,7 +330,7 @@ class MainWidget(QtWidgets.QMainWindow):
             self.have_printed_once["changing settings"] = True
         self.sl.setADCclockPLL(         f_ref=system_settings["ref_freq"],
                                bExternalClock=system_settings["adc_use_external_clock"])
-        self.sl.setDDSclockPLL(system_settings["ref_freq"])
+        self.sl.setDDSclockPLL(system_settings["ref_freq"], system_settings["charge_pump"])
 
         self.sl.phaseReadoutDriver.setOutputRate(system_settings["output_data_rate"])
         for channel_id, channel_settings in channels_settings.items():

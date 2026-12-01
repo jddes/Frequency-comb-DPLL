@@ -160,6 +160,9 @@ class ConfigWidget(QtWidgets.QWidget):
             system_settings["pfd_target_freq"]        = readFloatFromTextbox(self.editPFDtargetFreq)*1e6
             system_settings["output_data_rate"]       = readFloatFromTextbox(self.editOutputDataRate)
 
+            system_settings["charge_pump"] = self.comboChargePumpCurrent.currentText()
+            # 250 uA (default)
+
             # per-channel settings:
             channels_settings = dict()
             for channel_id in self.channels_list:

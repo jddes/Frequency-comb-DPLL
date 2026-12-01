@@ -692,7 +692,17 @@ class SuperLaserLand_JD_RP:
 
         self.updateLockState(channel_id, bLock)
 
-    def setDDSclockPLL(self, ref_clk_Hz):
+    def setDDSclockPLL(self, ref_clk_Hz, charge_pump_current="250 uA"):
+        # from table 20 of the AD9912 datasheet, rev G
+        charge_pump_settings = {
+            "250 uA": 0,  # (default)
+            "375 uA": 1,
+            # "off.": 2,
+            "125 uA": 3
+            }
+
+        charge_pump_reg = charge_pump_settings[charge_pump_current[:len("250 uA")]]
+
         target_fs = 1e9
         if ref_clk_Hz < 1e9/66:
             # have to use the SYSCLK PLL Doubler to reach 1 GHz
@@ -717,7 +727,7 @@ class SuperLaserLand_JD_RP:
         ad9912_addr_n_divider = 0x20
         ad9912_addr_pll_parameters = 0x22
         reg_n_divider = int(chosen_ratio/2/doubler_ratio-2)
-        reg_pll_parameters = (1<<7) | (doubler_enable<<3)
+        reg_pll_parameters = (1<<7) | (doubler_enable<<3) | charge_pump_reg
 
         for channel_id in self.channels_list:
             # self.setAD9912powerState(channel_id, True)
@@ -725,7 +735,8 @@ class SuperLaserLand_JD_RP:
             self.write_AD9912_SPI(channel_id, ad9912_addr_pll_parameters, reg_pll_parameters)
 
         self.fs_dds = ref_clk_Hz * chosen_ratio
-        print("setDDSclockPLL(): chosen_ratio = %d, fs_ddc = %f MHz, doubler=%d" % (chosen_ratio, self.fs_dds/1e6, doubler_enable))
+        print("setDDSclockPLL(): chosen_ratio = %d, fs_ddc = %f MHz, doubler=%d, charge_pump_reg=%d" 
+              % (chosen_ratio, self.fs_dds/1e6, doubler_enable, charge_pump_reg))
 
     def setAD9912powerState(self, channel_id, bPowerOn):
         """ Powers down or up the AD9912 chips using the "power down" register """
